@@ -66,7 +66,7 @@ function staticMeta(row) {
 function bridgeScript(initialRow) {
   const initial = initialRow ? JSON.stringify({
     path: initialRow.path, title: initialRow.title,
-    description: initialRow.description, code: initialRow.code
+    description: initialRow.description, code: initialRow.code, occasion: initialRow.occasion
   }).replace(/</g, "\\u003c") : "null";
   return `<script>
 (function(){
@@ -106,7 +106,7 @@ function bridgeScript(initialRow) {
     function visit(win, depth){
       if (!win || depth > 8 || visited.has(win)) return;
       visited.add(win);
-      try { win.postMessage({type:"wishnite:restore",path:path}, "*"); } catch (_) {}
+      try { win.postMessage({type:"wishnite:restore",path:row && row.path || "",row:row || null}, "*"); } catch (_) {}
       try {
         const count = Math.min(Number(win.length) || 0, 40);
         for (let i = 0; i < count; i++) {
@@ -131,15 +131,30 @@ function bridgeScript(initialRow) {
   window.addEventListener("message",async function(event){
     if(!allowedOrigin(event.origin))return;
     const data=event.data;
-    if(!data||data.type!=="wishnite:url-change"||typeof data.path!=="string")return;
+    if(!data)return;
+    if(data.type==="wishnite:route-request"){
+      if(typeof data.code!=="string"||typeof data.occasion!=="string"||
+         data.code.length>16||data.occasion.length>160)return;
+      const response=await fetch("/__wishnite_route?code="+encodeURIComponent(data.code)+
+        "&occasion="+encodeURIComponent(data.occasion),{
+          headers:{"X-Wishnite-Internal":"1"}
+        }).catch(()=>null);
+      const row=response&&response.ok?await response.json().catch(()=>null):null;
+      try{event.source&&event.source.postMessage({
+        type:"wishnite:route-response",requestId:String(data.requestId||""),
+        row:row&&row.path?row:null
+      },event.origin);}catch(_){}
+      return;
+    }
+    if(data.type!=="wishnite:url-change"||typeof data.path!=="string")return;
     const row=await lookup(data.path).catch(()=>null);
     if(!row||!row.path)return;
     history[data.replace?"replaceState":"pushState"]({wishnite:true},"",row.path);
     applyMeta(row);
   });
   window.addEventListener("popstate",async function(){
-    postRestoreToDescendants(location.pathname);
     const row=await lookup(location.pathname).catch(()=>null);
+    postRestoreToDescendants(row);
     if(row)applyMeta(row);
   });
   if(INITIAL){
@@ -147,7 +162,7 @@ function bridgeScript(initialRow) {
     history.replaceState({wishnite:true},"",INITIAL.path);
   }
   function restoreAllFrames(){
-    if(INITIAL) postRestoreToDescendants(INITIAL.path);
+    if(INITIAL) postRestoreToDescendants(INITIAL);
   }
   window.addEventListener("load",function(){
     restoreAllFrames();
@@ -165,6 +180,22 @@ export default {
   async fetch(request) {
     const url = new URL(request.url);
     const rows = await registry();
+
+    if (url.pathname === "/__wishnite_route") {
+      if (request.headers.get("X-Wishnite-Internal") !== "1") {
+        return new Response("Not found", {status:404});
+      }
+      const code = url.searchParams.get("code") || "";
+      const occasion = url.searchParams.get("occasion") || "";
+      if (code.length > 16 || occasion.length > 160) {
+        return new Response("Not found", {status:404});
+      }
+      const row = Array.from(rows.values()).find(item =>
+        item.code === code && item.occasion === occasion
+      );
+      if (!row) return new Response("Not found", {status:404});
+      return Response.json(row, {headers:{"Cache-Control":"public, max-age=300"}});
+    }
 
     if (url.pathname === "/__wishnite_validate") {
       if (request.headers.get("X-Wishnite-Internal") !== "1") {
