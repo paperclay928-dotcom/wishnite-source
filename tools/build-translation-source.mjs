@@ -41,9 +41,7 @@ const records = rows.map(row => {
   const finalPart = parts.at(-1) || "";
   let decoded = finalPart;
   try { decoded = decodeURIComponent(finalPart); } catch {}
-  const suffixMatch = decoded.match(/-(messages|mensajes|messaggi|mensagens|nachrichten|संदेश|સંદેશ|செய்திகள்|సందేశాలు|বার্তা|ਸੁਨੇਹੇ|ಸಂದೇಶಗಳು|സന്ദേശങ്ങൾ|پیغامات|メッセージ|메시지)$/u);
-  const suffix = suffixMatch ? suffixMatch[1] : "";
-  const slug = suffix ? decoded.slice(0, -(suffix.length + 1)) : decoded;
+  const currentSlugSegment = decoded;
   return {
     id: row.id,
     code: row.code,
