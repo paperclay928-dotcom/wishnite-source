@@ -41,9 +41,11 @@ jobs:
 
           // Execute the actual URL-normalization helper from worker.js against registry paths.
           const vm = require('node:vm');
-          const helperMatch = source.match(/function findKnownPath\\(value, rows\\) \\{[\\s\\S]*?\\n\\}/);
-          if (!helperMatch) throw new Error('findKnownPath helper not found in worker.js');
-          const findKnownPath = vm.runInNewContext('(' + helperMatch[0] + ')');
+          const helperStart = source.indexOf('function findKnownPath(');
+          const helperEnd = helperStart < 0 ? -1 : source.indexOf('\\n}', helperStart);
+          if (helperStart < 0 || helperEnd < 0) throw new Error('findKnownPath helper not found in worker.js');
+          const helperSource = source.slice(helperStart, helperEnd + 2);
+          const findKnownPath = vm.runInNewContext('(' + helperSource + ')');
           const routeMap = new Map(rows.map(row => [row.path, row]));
           const sample = code => rows.find(row => row.code === code && row.path);
           const hindi = sample('hi'), japanese = sample('ja'), english = sample('en');
