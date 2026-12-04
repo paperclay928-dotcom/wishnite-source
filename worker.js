@@ -217,7 +217,8 @@ export default {
       });
     }
 
-    const row = rows.get(url.pathname) || null;
+    const matchedPath = findKnownPath(url.pathname, rows);
+    const row = matchedPath ? rows.get(matchedPath) : null;
     // A localized occasion route must exist in the registry; never serve the homepage as a soft 404.
     const supportedLanguages = new Set(["en","hi","mr","gu","ta","te","bn","pa","kn","ml","ur","es","fr","de","pt","it","ar","ja","ko","hinglish"]);
     const firstSegment = url.pathname.split("/")[1];
