@@ -47,8 +47,8 @@ jobs:
             try { return pathname.split('/').map((part, i) => i ? decodeURIComponent(part) : part).join('/'); }
             catch (_) { return null; }
           };
-          const sitemapLocs = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
-            .map(match => normalizePath(xmlDecode(match[1].trim())))
+          const sitemapLocs = sitemap.split('<loc>').slice(1)
+            .map(chunk => normalizePath(xmlDecode((chunk.split('</loc>')[0] || '').trim())))
             .filter(Boolean);
           const registryPaths = rows.map(row => normalizePath(row.path)).filter(Boolean);
           const registrySet = new Set(registryPaths);
