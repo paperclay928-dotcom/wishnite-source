@@ -29,8 +29,7 @@ jobs:
           const source = fs.readFileSync('worker.js', 'utf8');
 
           function decode(name) {
-            const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
-            const match = source.match(new RegExp('const\\\\s+' + escaped + '\\\\s*=\\\\s*"([A-Za-z0-9+/=]+)"'));
+            const match = source.match(new RegExp('const ' + name + ' = "([A-Za-z0-9+/=]+)"'));
             if (!match) throw new Error('Could not find ' + name);
             return zlib.gunzipSync(Buffer.from(match[1], 'base64')).toString('utf8');
           }
