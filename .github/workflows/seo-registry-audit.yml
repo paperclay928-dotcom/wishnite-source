@@ -29,8 +29,8 @@ jobs:
           const source = fs.readFileSync('worker.js', 'utf8');
 
           function decode(name) {
-            const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const match = source.match(new RegExp('const\\s+' + escaped + '\\s*=\\s*"([A-Za-z0-9+/=]+)"'));
+            const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+            const match = source.match(new RegExp('const\\\\s+' + escaped + '\\\\s*=\\\\s*"([A-Za-z0-9+/=]+)"'));
             if (!match) throw new Error('Could not find ' + name);
             return zlib.gunzipSync(Buffer.from(match[1], 'base64')).toString('utf8');
           }
@@ -39,24 +39,32 @@ jobs:
           const sitemap = decode('SITEMAP_GZIP_B64');
           if (!Array.isArray(rows)) throw new Error('Registry is not an array');
 
-          const counts = {};
-          const examples = {};
-          const keys = new Set();
-          const reviewRows = [];
-          const englishSlugRows = [];
-          const codeOccasion = new Set();
-          const duplicates = [];
+          const counts = {}, examples = {}, keys = new Set();
+          const reviewRows = [], englishSlugRows = [], duplicates = [];
+          const codeOccasion = new Set(), byLanguage = {};
           for (const row of rows) {
             Object.keys(row || {}).forEach(k => keys.add(k));
             const code = row.code || '(missing)';
             counts[code] = (counts[code] || 0) + 1;
             if (!examples[code]) examples[code] = row;
+            (byLanguage[code] ||= []).push(row);
             const pair = code + '|' + (row.occasion || '');
             if (codeOccasion.has(pair)) duplicates.push(pair);
             codeOccasion.add(pair);
-            const serialized = JSON.stringify(row);
-            if (/needs-review|needs_review|review/i.test(serialized)) reviewRows.push(row);
-            if (/(?:-|%20)(?:messages)(?:-|$|%)/i.test(row.path || '')) englishSlugRows.push(row);
+            if (/needs-review|needs_review|review/i.test(JSON.stringify(row))) reviewRows.push(row);
+            if (/(?:-|%20)messages(?:-|$|%)/i.test(row.path || '')) englishSlugRows.push(row);
+          }
+
+          const languageStats = {};
+          for (const [code, list] of Object.entries(byLanguage)) {
+            const descriptions = new Set(list.map(x => x.description || ''));
+            languageStats[code] = {
+              routeCount: list.length,
+              uniqueDescriptions: descriptions.size,
+              repeatedDescriptions: list.length - descriptions.size,
+              occasionNamesStillEnglish: list.filter(x => x.localizedName === x.occasion).map(x => x.occasion),
+              routesWithEnglishMessagesSuffix: list.filter(x => /messages$/i.test(decodeURIComponent(x.path || ''))).length
+            };
           }
 
           const report = {
@@ -69,6 +77,8 @@ jobs:
             rowsWithReviewMarker: reviewRows,
             pathsContainingEnglishMessagesToken: englishSlugRows,
             sampleRowsByLanguage: examples,
+            languageStats,
+            allRows: rows,
             sitemapCharacters: sitemap.length
           };
           fs.writeFileSync('seo-registry-audit.json', JSON.stringify(report, null, 2));
@@ -76,11 +86,10 @@ jobs:
             totalRoutes: report.totalRoutes,
             uniqueLanguageCodes: report.uniqueLanguageCodes,
             routesPerLanguage: report.routesPerLanguage,
-            rowFields: report.rowFields,
             duplicatePairCount: duplicates.length,
             reviewMarkerCount: reviewRows.length,
             englishMessagesSlugCount: englishSlugRows.length,
-            sampleRowsByLanguage: examples,
+            languageStats,
             sitemapCharacters: sitemap.length
           }, null, 2));
           NODE
