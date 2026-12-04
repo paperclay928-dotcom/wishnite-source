@@ -101,7 +101,7 @@ function bridgeScript(initialRow) {
     if(!link){link=document.createElement("link");link.rel="canonical";document.head.appendChild(link);}
     link.href=SITE+row.path;
   }
-  function postRestoreToDescendants(path){
+  function postRestoreToDescendants(row){
     const visited = new Set();
     function visit(win, depth){
       if (!win || depth > 8 || visited.has(win)) return;
