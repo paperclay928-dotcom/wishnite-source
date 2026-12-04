@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/seo-registry-audit.yml
       - worker.js
+      - tools/**
   workflow_dispatch:
 
 permissions:
@@ -20,6 +21,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: diagnostic/seo-route-audit-2026-12-04
+
+      - name: Validate and extract reproducible baseline files
+        shell: bash
+        run: |
+          node --check tools/extract-seo-source.mjs
+          node tools/extract-seo-source.mjs
+          node -e "const r=require('./data/seo-extraction-report.json'); if(r.registryRows!==3200 || r.sitemapLocations!==3200 || r.duplicateRegistryPaths.length || r.duplicateSitemapPaths.length || r.registryPathsMissingFromSitemap.length || r.sitemapPathsMissingFromRegistry.length) process.exit(1); console.log('Baseline extraction passed: '+r.registryRows+' routes and '+r.sitemapLocations+' sitemap URLs')"
 
       - name: Decode and audit compressed route registry
         shell: bash
