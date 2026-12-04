@@ -42,7 +42,7 @@ jobs:
           // Execute the actual URL-normalization helper from worker.js against registry paths.
           const vm = require('node:vm');
           const helperStart = source.indexOf('function findKnownPath(');
-          const helperEnd = helperStart < 0 ? -1 : source.indexOf('\\n}', helperStart);
+          const helperEnd = helperStart < 0 ? -1 : source.indexOf('\n}', helperStart);
           if (helperStart < 0 || helperEnd < 0) throw new Error('findKnownPath helper not found in worker.js');
           const helperSource = source.slice(helperStart, helperEnd + 2);
           const findKnownPath = vm.runInNewContext('(' + helperSource + ')');
