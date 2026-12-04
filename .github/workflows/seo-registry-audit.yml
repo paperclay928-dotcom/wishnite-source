@@ -166,7 +166,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wishnite-seo-registry-audit
-          path: seo-registry-audit.json
+          path: |
+            seo-registry-audit.json
+            data/seo-registry.baseline.json
+            data/sitemap.baseline.xml
+            data/seo-extraction-report.json
           if-no-files-found: error
 
 # Re-run the read-only audit after correcting the registry decoder.
