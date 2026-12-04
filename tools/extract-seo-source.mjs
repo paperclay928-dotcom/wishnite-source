@@ -23,7 +23,7 @@ const worker = fs.readFileSync(workerPath, "utf8");
 
 function readEmbedded(name) {
   const pattern = new RegExp(
-    String.raw`const\\s+${name}\\s*=\\s*["']([A-Za-z0-9+/=]+)["']`
+    String.raw`const\s+${name}\s*=\s*["']([A-Za-z0-9+/=]+)["']`
   );
   const match = worker.match(pattern);
   if (!match) throw new Error(`Could not find ${name} in worker.js`);
@@ -41,8 +41,8 @@ if (!Array.isArray(registry)) {
 const paths = registry.map((row) => row?.path).filter((value) => typeof value === "string");
 const pathSet = new Set(paths);
 const duplicatePaths = paths.filter((value, index) => paths.indexOf(value) !== index);
-const sitemapPaths = [...sitemapText.matchAll(/<loc>[^<]*<\\/loc>/g)]
-  .map((match) => match[0].replace(/^<loc>|<\\/loc>$/g, ""))
+const sitemapPaths = [...sitemapText.matchAll(/<loc>[^<]*<\/loc>/g)]
+  .map((match) => match[0].replace(/^<loc>|<\/loc>$/g, ""))
   .map((url) => {
     try { return new URL(url).pathname; } catch { return null; }
   })
