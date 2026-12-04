@@ -31,6 +31,9 @@ jobs:
           node --check tools/build-translation-source.mjs
           node tools/build-translation-source.mjs
           node -e "const r=require('./data/seo-translations.source.json'); if(r.counts.languages!==20 || r.counts.occasions!==160 || r.counts.records!==3200) process.exit(1); console.log('Translation source scaffold passed: '+r.counts.records+' records; existing text preserved for review')"
+          node --check tools/build-localization-review-queue.mjs
+          node tools/build-localization-review-queue.mjs
+          node -e "const r=require('./data/localization-review-summary.json'); if(r.nonEnglishRecordsQueued!==777) process.exit(1); console.log('Localization review queue passed: '+r.nonEnglishRecordsQueued+' records')"
 
       - name: Decode and audit compressed route registry
         shell: bash
@@ -175,6 +178,8 @@ jobs:
             data/sitemap.baseline.xml
             data/seo-extraction-report.json
             data/seo-translations.source.json
+            data/localization-review-queue.csv
+            data/localization-review-summary.json
           if-no-files-found: error
 
 # Re-run the read-only audit after correcting the registry decoder.
