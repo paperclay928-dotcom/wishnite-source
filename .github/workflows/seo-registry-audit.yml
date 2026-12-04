@@ -6,6 +6,7 @@ on:
       - diagnostic/seo-route-audit-2026-12-04
     paths:
       - .github/workflows/seo-registry-audit.yml
+      - worker.js
   workflow_dispatch:
 
 permissions:
@@ -37,6 +38,35 @@ jobs:
           const rows = JSON.parse(decode('REGISTRY_GZIP_B64'));
           const sitemap = decode('SITEMAP_GZIP_B64');
           if (!Array.isArray(rows)) throw new Error('Registry is not an array');
+
+          // Execute the actual URL-normalization helper from worker.js against registry paths.
+          const vm = require('node:vm');
+          const helperMatch = source.match(/function findKnownPath\\(value, rows\\) \\{[\\s\\S]*?\\n\\}/);
+          if (!helperMatch) throw new Error('findKnownPath helper not found in worker.js');
+          const findKnownPath = vm.runInNewContext('(' + helperMatch[0] + ')');
+          const routeMap = new Map(rows.map(row => [row.path, row]));
+          const sample = code => rows.find(row => row.code === code && row.path);
+          const hindi = sample('hi'), japanese = sample('ja'), english = sample('en');
+          if (!hindi || !japanese || !english) throw new Error('Missing hi/ja/en route samples');
+          const encodePath = path => path.split('/').map((part, i) => i ? encodeURIComponent(part) : part).join('/');
+          const routeTests = [
+            ['Hindi Unicode path', hindi.path, hindi.path],
+            ['Hindi percent-encoded path', encodePath(hindi.path), hindi.path],
+            ['Japanese Unicode path', japanese.path, japanese.path],
+            ['Japanese percent-encoded path', encodePath(japanese.path), japanese.path],
+            ['English path', english.path, english.path],
+            ['unknown path', '/__not_a_wishnite_route__', null],
+            ['malformed percent escape', '/hi/%E0%A4%A', null],
+            ['empty path', '', null]
+          ];
+          for (const [label, input, expected] of routeTests) {
+            const actual = findKnownPath(input, routeMap);
+            if (actual !== expected) throw new Error(label + ' failed: expected ' + expected + ', got ' + actual);
+          }
+          if (!source.includes('const matchedPath = findKnownPath(url.pathname, rows);')) {
+            throw new Error('Direct request handler is not using findKnownPath');
+          }
+          console.log('Unicode route normalization tests passed: ' + routeTests.length + '/' + routeTests.length);
 
           const counts = {}, examples = {}, keys = new Set();
           const reviewRows = [], englishSlugRows = [], duplicates = [];
