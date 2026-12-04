@@ -37,6 +37,25 @@ jobs:
 
           const rows = JSON.parse(decode('REGISTRY_GZIP_B64'));
           const sitemap = decode('SITEMAP_GZIP_B64');
+
+          // Compare sitemap <loc> entries with registry paths after URL decoding.
+          const xmlDecode = value => value.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+          const normalizePath = value => {
+            let pathname;
+            try { pathname = new URL(value, 'https://www.wishnite.com').pathname; }
+            catch (_) { return null; }
+            try { return pathname.split('/').map((part, i) => i ? decodeURIComponent(part) : part).join('/'); }
+            catch (_) { return null; }
+          };
+          const sitemapLocs = [...sitemap.matchAll(/<loc>\\s*([\\s\\S]*?)\\s*<\\/loc>/gi)]
+            .map(match => normalizePath(xmlDecode(match[1].trim())))
+            .filter(Boolean);
+          const registryPaths = rows.map(row => normalizePath(row.path)).filter(Boolean);
+          const registrySet = new Set(registryPaths);
+          const sitemapSet = new Set(sitemapLocs);
+          const sitemapDuplicates = sitemapLocs.filter((path, index) => sitemapLocs.indexOf(path) !== index);
+          const registryMissingFromSitemap = [...registrySet].filter(path => !sitemapSet.has(path));
+          const sitemapExtraPaths = [...sitemapSet].filter(path => !registrySet.has(path));
           if (!Array.isArray(rows)) throw new Error('Registry is not an array');
 
           // Execute the actual URL-normalization helper from worker.js against registry paths.
@@ -110,7 +129,12 @@ jobs:
             sampleRowsByLanguage: examples,
             languageStats,
             allRows: rows,
-            sitemapCharacters: sitemap.length
+            sitemapCharacters: sitemap.length,
+            sitemapLocCount: sitemapLocs.length,
+            uniqueSitemapPathCount: sitemapSet.size,
+            sitemapDuplicatePathCount: sitemapDuplicates.length,
+            registryMissingFromSitemap,
+            sitemapExtraPaths
           };
           fs.writeFileSync('seo-registry-audit.json', JSON.stringify(report, null, 2));
           console.log(JSON.stringify({
@@ -121,7 +145,12 @@ jobs:
             reviewMarkerCount: reviewRows.length,
             englishMessagesSlugCount: englishSlugRows.length,
             languageStats,
-            sitemapCharacters: sitemap.length
+            sitemapCharacters: sitemap.length,
+            sitemapLocCount: sitemapLocs.length,
+            uniqueSitemapPathCount: sitemapSet.size,
+            sitemapDuplicatePathCount: sitemapDuplicates.length,
+            registryMissingFromSitemapCount: registryMissingFromSitemap.length,
+            sitemapExtraPathCount: sitemapExtraPaths.length
           }, null, 2));
           NODE
 
