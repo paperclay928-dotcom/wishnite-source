@@ -50,7 +50,7 @@ jobs:
           const sample = code => rows.find(row => row.code === code && row.path);
           const hindi = sample('hi'), japanese = sample('ja'), english = sample('en');
           if (!hindi || !japanese || !english) throw new Error('Missing hi/ja/en route samples');
-          const encodePath = path => path.split('/').map((part, i) => i ? encodeURIComponent(part) : part).join('/');
+          const encodePath = path => path.split('/').map((part, i) => i ? encodeURIComponent(decodeURIComponent(part)) : part).join('/');
           const routeTests = [
             ['Hindi Unicode path', hindi.path, hindi.path],
             ['Hindi percent-encoded path', encodePath(hindi.path), hindi.path],
