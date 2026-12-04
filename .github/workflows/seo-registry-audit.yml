@@ -1,0 +1,93 @@
+name: Wishnite SEO registry audit (diagnostic only)
+
+on:
+  push:
+    branches:
+      - diagnostic/seo-route-audit-2026-12-04
+    paths:
+      - .github/workflows/seo-registry-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out diagnostic branch
+        uses: actions/checkout@v4
+        with:
+          ref: diagnostic/seo-route-audit-2026-12-04
+
+      - name: Decode and audit compressed route registry
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const zlib = require('node:zlib');
+          const source = fs.readFileSync('worker.js', 'utf8');
+
+          function decode(name) {
+            const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const match = source.match(new RegExp('const\\s+' + escaped + '\\s*=\\s*"([A-Za-z0-9+/=]+)"'));
+            if (!match) throw new Error('Could not find ' + name);
+            return zlib.gunzipSync(Buffer.from(match[1], 'base64')).toString('utf8');
+          }
+
+          const rows = JSON.parse(decode('REGISTRY_GZIP_B64'));
+          const sitemap = decode('SITEMAP_GZIP_B64');
+          if (!Array.isArray(rows)) throw new Error('Registry is not an array');
+
+          const counts = {};
+          const examples = {};
+          const keys = new Set();
+          const reviewRows = [];
+          const englishSlugRows = [];
+          const codeOccasion = new Set();
+          const duplicates = [];
+          for (const row of rows) {
+            Object.keys(row || {}).forEach(k => keys.add(k));
+            const code = row.code || '(missing)';
+            counts[code] = (counts[code] || 0) + 1;
+            if (!examples[code]) examples[code] = row;
+            const pair = code + '|' + (row.occasion || '');
+            if (codeOccasion.has(pair)) duplicates.push(pair);
+            codeOccasion.add(pair);
+            const serialized = JSON.stringify(row);
+            if (/needs-review|needs_review|review/i.test(serialized)) reviewRows.push(row);
+            if (/(?:-|%20)(?:messages)(?:-|$|%)/i.test(row.path || '')) englishSlugRows.push(row);
+          }
+
+          const report = {
+            generatedAt: new Date().toISOString(),
+            totalRoutes: rows.length,
+            uniqueLanguageCodes: Object.keys(counts).length,
+            routesPerLanguage: counts,
+            rowFields: [...keys].sort(),
+            duplicateLanguageOccasionPairs: duplicates,
+            rowsWithReviewMarker: reviewRows,
+            pathsContainingEnglishMessagesToken: englishSlugRows,
+            sampleRowsByLanguage: examples,
+            sitemapCharacters: sitemap.length
+          };
+          fs.writeFileSync('seo-registry-audit.json', JSON.stringify(report, null, 2));
+          console.log(JSON.stringify({
+            totalRoutes: report.totalRoutes,
+            uniqueLanguageCodes: report.uniqueLanguageCodes,
+            routesPerLanguage: report.routesPerLanguage,
+            rowFields: report.rowFields,
+            duplicatePairCount: duplicates.length,
+            reviewMarkerCount: reviewRows.length,
+            englishMessagesSlugCount: englishSlugRows.length,
+            sampleRowsByLanguage: examples,
+            sitemapCharacters: sitemap.length
+          }, null, 2));
+          NODE
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: wishnite-seo-registry-audit
+          path: seo-registry-audit.json
+          if-no-files-found: error
