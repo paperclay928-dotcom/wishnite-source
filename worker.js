@@ -198,6 +198,9 @@ export default {
     }
     const upstreamUrl = new URL(UPSTREAM);
     upstreamUrl.search = url.search;
+    // Pass the public localized route into the Google Sites embed so the
+    // existing Wishnite app can restore the matching language and occasion.
+    if (row) upstreamUrl.searchParams.set("wish_path", row.path);
     const upstream = await fetch(new Request(upstreamUrl.toString(), {
       method: "GET",
       headers: {
