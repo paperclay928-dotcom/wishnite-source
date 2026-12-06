@@ -36,11 +36,42 @@ function escapeHtml(value) {
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[c]);
 }
-function findKnownPath(value, rows) {
-  if (!value || typeof value !== "string" || value.length > 500) return null;
-  if (rows.has(value)) return value;
+const SUPPORTED_LANGUAGES = new Set([
+  "en","hi","mr","gu","hinglish","ta","te","bn","pa","kn",
+  "ml","ur","es","fr","de","pt","it","ar","ja","ko"
+]);
+
+function normalizeKnownPath(value) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 500) return null;
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  if (/[?#\\\\\u0000-\u001F\u007F]/.test(value)) return null;
+  // Encoded separators can disguise path boundaries; reject them before decoding.
+  if (/%2f|%5c/i.test(value)) return null;
+
   let decoded;
   try { decoded = decodeURIComponent(value); } catch (_) { return null; }
+  if (decoded.length > 500 || !decoded.startsWith("/") || decoded.startsWith("//")) return null;
+
+  const segments = decoded.slice(1).split("/");
+  if (segments.length < 2 || segments.length > 8) return null;
+  if (!SUPPORTED_LANGUAGES.has(segments[0].toLowerCase())) return null;
+
+  // Unicode combining marks (\\p{M}) are required for Indic scripts.
+  const safeSegment = /^[\\p{L}\\p{M}\\p{N}_-]{1,100}$/u;
+  if (!segments.every(segment =>
+    segment !== "." && segment !== ".." && safeSegment.test(segment)
+  )) return null;
+
+  return decoded;
+}
+
+function findKnownPath(value, rows) {
+  const decoded = normalizeKnownPath(value);
+  if (!decoded) return null;
+
+  if (rows.has(value)) return value;
+  if (rows.has(decoded)) return decoded;
+
   for (const path of rows.keys()) {
     let known;
     try { known = decodeURIComponent(path); } catch (_) { continue; }
@@ -134,7 +165,7 @@ function bridgeScript(initialRow) {
     if(!data||data.type!=="wishnite:url-change"||typeof data.path!=="string")return;
     const row=await lookup(data.path).catch(()=>null);
     if(!row||!row.path)return;
-    history[data.replace?"replaceState":"pushState"]({wishnite:true},"",row.path);
+    history[data.replace===true?"replaceState":"pushState"]({wishnite:true},"",row.path);
     applyMeta(row);
   });
   window.addEventListener("popstate",async function(){
