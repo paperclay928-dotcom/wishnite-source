@@ -56,8 +56,8 @@ function normalizeKnownPath(value) {
   if (segments.length < 2 || segments.length > 8) return null;
   if (!SUPPORTED_LANGUAGES.has(segments[0].toLowerCase())) return null;
 
-  // Unicode combining marks (\\p{M}) are required for Indic scripts.
-  const safeSegment = /^[\\p{L}\\p{M}\\p{N}_-]{1,100}$/u;
+  // Unicode combining marks (\p{M}) are required for Indic scripts.
+  const safeSegment = /^[\p{L}\p{M}\p{N}_-]{1,100}$/u;
   if (!segments.every(segment =>
     segment !== "." && segment !== ".." && safeSegment.test(segment)
   )) return null;
