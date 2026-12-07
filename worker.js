@@ -160,7 +160,9 @@ function bridgeScript(initialRow, initialAlternates) {
          u.hostname==="googleusercontent.com" ||
          u.hostname.endsWith(".googleusercontent.com") ||
          u.hostname==="www.wishnite.com" ||
-         u.hostname==="wishnite.com");
+         u.hostname==="wishnite.com" ||
+         u.hostname.endsWith(".google.com") ||
+         u.hostname.endsWith(".gstatic.com"));
     }catch(_){return false;}
   }
   function setMeta(selector,attribute,key,value){
