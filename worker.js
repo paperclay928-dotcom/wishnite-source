@@ -247,6 +247,18 @@ export default {
       });
     }
 
+    if (url.pathname === "/robots.txt") {
+      return new Response(
+        "User-agent: *\\nAllow: /\\nDisallow: /__wishnite_validate\\nSitemap: " + SITE + "/sitemap.xml\\n",
+        {
+          headers: {
+            "Content-Type":"text/plain; charset=utf-8",
+            "Cache-Control":"public, max-age=3600",
+          }
+        }
+      );
+    }
+
     if (url.pathname === "/sitemap.xml") {
       return new Response(await sitemap(), {
         headers: {
