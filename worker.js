@@ -338,6 +338,12 @@ export default {
 
     let body = await upstream.text();
     const alternates = row ? buildAlternates(row, byOccasion) : [];
+    body = body.replace(/<meta\s+[^>]*http-equiv=["']refresh["'][^>]*>/gi, "");
+    if (!row && /<\/head>/i.test(body)) {
+      body = body
+        .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>/gi, "")
+        .replace(/<\/head>/i, '<link rel="canonical" href="https://www.wishnite.com/"></head>');
+    }
     if (row && /<\/head>/i.test(body)) {
       body = body
         .replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, "")
