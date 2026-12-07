@@ -71,7 +71,7 @@ async function sitemap() {
     const entries = rows.map(row => {
       const group = byOccasion.get(row.occasion) || [];
       const alternates = group.map(alt =>
-        `<xhtml:link rel="alternate" hreflang="${escapeXml(alt.code)}" href="${SITE + escapeXml(alt.path)}" />`
+        `<xhtml:link rel="alternate" hreflang="${escapeXml(hreflangFor(alt))}" href="${SITE + escapeXml(alt.path)}" />`
       ).join("");
       const fallback = group.find(alt => alt.language === "English") || row;
       return `<url><loc>${SITE + escapeXml(row.path)}</loc>${alternates}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE + escapeXml(fallback.path)}" /></url>`;
@@ -97,6 +97,7 @@ function findKnownPath(value, rows) {
   }
   return null;
 }
+function hreflangFor(row) { return row.code === "hinglish" ? "hi-Latn" : row.code; }
 function staticMeta(row, rows) {
   if (!row) return "";
   const title = escapeHtml(row.title);
@@ -104,7 +105,7 @@ function staticMeta(row, rows) {
   const canonical = SITE + row.path;
   const alternates = Array.from(rows.values()).filter(candidate => candidate.occasion === row.occasion);
   const alternateTags = alternates.map(candidate =>
-    `<link rel="alternate" hreflang="${escapeHtml(candidate.code)}" href="${escapeHtml(SITE + candidate.path)}">`
+    `<link rel="alternate" hreflang="${escapeHtml(hreflangFor(candidate))}" href="${escapeHtml(SITE + candidate.path)}">`
   ).join("");
   const fallback = alternates.find(candidate => candidate.language === "English") || row;
   const jsonLd = JSON.stringify({
@@ -113,7 +114,7 @@ function staticMeta(row, rows) {
     "name":row.title,
     "description":row.description,
     "url":canonical,
-    "inLanguage":row.code,
+    "inLanguage":hreflangFor(row),
     "isPartOf":{"@type":"WebSite","name":"Wishnite","url":SITE}
   }).replace(/</g, "\\u003c");
   return `
