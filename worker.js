@@ -152,6 +152,7 @@ function bridgeScript(initialRow, initialAlternates) {
   const INITIAL=${initial};
   const SITE=${JSON.stringify(SITE)};
   function allowedOrigin(origin){
+    if(origin==="null") return true;
     try{
       const u=new URL(origin);
       return u.protocol==="https:" &&
