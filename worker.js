@@ -549,7 +549,7 @@ ${altTags}
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f7fbf8; color: #163022; line-height: 1.6; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 56px; }
-  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 14px 16px; margin-bottom: 18px; background: #ffffff; border: 1px solid #e3eee7; border-radius: 16px; box-shadow: 0 4px 16px rgba(23,88,57,.055); box-sizing: border-box; }
+  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 2px 0 16px; margin-bottom: 18px; background: #ffffff; border-bottom: 1px solid #e3eee7; box-sizing: border-box; }
   .wishnite-site-brand { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #123c28; }
   .wishnite-site-logo { width: 34px; height: 34px; object-fit: contain; display: block; }
   .wishnite-site-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; color: #123c28; line-height: 1.2; }
@@ -566,14 +566,14 @@ ${altTags}
   .blog-card { display: flex; flex-direction: column; justify-content: space-between; padding: 14px; border: 1px solid #e3eee7; border-radius: 14px; background: #fbfefc; box-shadow: 0 2px 8px rgba(23,88,57,.04); min-width: 0; }
   .blog-card h2 { margin: 0 0 6px; font-size: 0.96rem; color: #123c28; line-height: 1.35; }
   .blog-card p { margin: 0 0 12px; font-size: 0.82rem; color: #3d5749; line-height: 1.48; flex: 1 1 auto; text-align: justify; }
-  .read-more-btn { display: inline-block; align-self: flex-start; background: #175839; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
-  .read-more-btn:hover { background: #12462d; }
+  .read-more-btn { display: inline-block; align-self: flex-start; background: #1f7a55; color: #fff; border: 1px solid #1f7a55; text-decoration: none; padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; transition: background 0.15s ease; }
+  .read-more-btn:hover { background: #176143; border-color: #176143; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    ${SITE_HEADER_HTML}
     <main class="card">
+      ${SITE_HEADER_HTML}
       <h1>${escapeHtml(bl.heading)}</h1>
       <p>${escapeHtml(bl.sub)}</p>
       <div class="search-wrap">
@@ -713,7 +713,7 @@ ${altTags}
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f7fbf8; color: #163022; line-height: 1.7; }
   .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 56px; }
-  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 14px 16px; margin-bottom: 18px; background: #ffffff; border: 1px solid #e3eee7; border-radius: 16px; box-shadow: 0 4px 16px rgba(23,88,57,.055); box-sizing: border-box; }
+  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 2px 0 16px; margin-bottom: 18px; background: #ffffff; border-bottom: 1px solid #e3eee7; box-sizing: border-box; }
   .wishnite-site-brand { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #123c28; }
   .wishnite-site-logo { width: 34px; height: 34px; object-fit: contain; display: block; }
   .wishnite-site-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; color: #123c28; line-height: 1.2; }
@@ -723,13 +723,14 @@ ${altTags}
   h2 { margin: 24px 0 8px; font-size: 1.2rem; color: #175839; }
   p, li { color: #2b4537; text-align: justify; }
   .cta-wrap { text-align: center; margin-top: 22px; }
-  .cta { display: inline-block; background: #175839; color: #fff; text-decoration: none; padding: 11px 22px; border-radius: 999px; font-weight: 600; }
+  .cta { display: inline-block; background: #1f7a55; color: #fff; border: 1px solid #1f7a55; text-decoration: none; padding: 11px 22px; border-radius: 999px; font-weight: 600; transition: background 0.15s ease; }
+  .cta:hover { background: #176143; border-color: #176143; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    ${SITE_HEADER_HTML}
     <article class="card">
+      ${SITE_HEADER_HTML}
       <div class="meta">${escapeHtml(category)} &middot; ${escapeHtml(readingTime)}</div>
       <h1>${escapeHtml(h1Title)}</h1>
       ${sectionsHtml}
