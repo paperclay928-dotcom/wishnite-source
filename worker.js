@@ -563,10 +563,10 @@ ${altTags}
   .clear-btn { display: none; background: #eef6f1; color: #175839; border: 1px solid #cfe0d5; border-radius: 999px; padding: 9px 16px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
   .search-count { font-size: 0.88rem; color: #5c7668; margin: 0 0 18px; }
   .no-results { display: none; padding: 20px; text-align: center; color: #5c7668; border: 1px dashed #cfe0d5; border-radius: 12px; margin-bottom: 16px; }
-  .blog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 1024px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .blog-grid { grid-template-columns: 1fr; } }
-  .blog-card { display: flex; flex-direction: column; justify-content: space-between; padding: 18px; border: 1px solid #e3eee7; border-radius: 14px; background: #fbfefc; box-shadow: 0 2px 8px rgba(23,88,57,.04); }
+  .blog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 639px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  @media (max-width: 420px) { .blog-grid { grid-template-columns: 1fr; } }
+  .blog-card { display: flex; flex-direction: column; justify-content: space-between; padding: 14px; border: 1px solid #e3eee7; border-radius: 14px; background: #fbfefc; box-shadow: 0 2px 8px rgba(23,88,57,.04); min-width: 0; }
   .blog-card h2 { margin: 0 0 8px; font-size: 1.05rem; color: #123c28; line-height: 1.35; }
   .blog-card p { margin: 0 0 14px; font-size: 0.9rem; color: #3d5749; line-height: 1.5; flex: 1 1 auto; text-align: justify; }
   .read-more-btn { display: inline-block; align-self: flex-start; background: #175839; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
@@ -577,10 +577,7 @@ ${altTags}
 </head>
 <body>
   <div class="wrap">
-    <header class="top">
-      <a class="brand" href="/">Wishnite</a>
-      <a class="back" href="/">Wishnite</a>
-    </header>
+    ${SITE_HEADER_HTML}
     <main class="card">
       <h1>${escapeHtml(bl.heading)}</h1>
       <p>${escapeHtml(bl.sub)}</p>
@@ -728,9 +725,10 @@ ${altTags}
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f7fbf8; color: #163022; line-height: 1.7; }
   .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 56px; }
-  .top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1px solid #dce9e1; }
-  .brand { font-size: 1.25rem; font-weight: 800; color: #175839; text-decoration: none; }
-  .back { font-size: 0.92rem; color: #175839; text-decoration: none; font-weight: 600; }
+  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 12px 16px 14px; margin-bottom: 18px; border-bottom: 1px solid #dce9e1; box-sizing: border-box; }
+  .wishnite-site-brand { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #123c28; }
+  .wishnite-site-logo { width: 34px; height: 34px; object-fit: contain; display: block; }
+  .wishnite-site-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; color: #123c28; line-height: 1.2; }
   .card { background: #fff; border: 1px solid #e3eee7; border-radius: 16px; padding: 26px; box-shadow: 0 4px 16px rgba(23,88,57,.055); }
   .meta { font-size: 0.85rem; color: #5c7668; margin-bottom: 10px; }
   h1 { margin: 0 0 14px; font-size: 1.7rem; color: #123c28; line-height: 1.25; }
@@ -744,17 +742,11 @@ ${altTags}
 <body>
   <div class="wrap">
     ${SITE_HEADER_HTML}
-    <a class="back" href="/${escapeHtml(code)}/blog">&larr; ${escapeHtml(bl.all)}</a>
     <article class="card">
       <div class="meta">${escapeHtml(category)} &middot; ${escapeHtml(readingTime)}</div>
       <h1>${escapeHtml(h1Title)}</h1>
       ${sectionsHtml}
       <p><a class="cta" href="${escapeHtml(genPath)}">${escapeHtml(bl.cta.replace("{occ}", occName))}</a></p>
-      <footer>
-        <a href="/">Wishnite</a>
-        <a href="/${escapeHtml(code)}/blog">${escapeHtml(bl.all)}</a>
-        ${footerLinks}
-      </footer>
     </article>
   </div>
 </body>
