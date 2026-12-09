@@ -462,7 +462,7 @@ ${altTags}${xDef}
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f7fbf8; color: #163022; line-height: 1.65; }
   .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 56px; }
-  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 12px 16px 14px; margin-bottom: 18px; border-bottom: 1px solid #dce9e1; box-sizing: border-box; }
+  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 14px 16px; margin-bottom: 18px; background: #ffffff; border: 1px solid #e3eee7; border-radius: 16px; box-shadow: 0 4px 16px rgba(23,88,57,.055); box-sizing: border-box; }
   .wishnite-site-brand { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #123c28; }
   .wishnite-site-logo { width: 34px; height: 34px; object-fit: contain; display: block; }
   .wishnite-site-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; color: #123c28; line-height: 1.2; }
@@ -534,9 +534,6 @@ async function renderBlogIndex(code) {
   const altTags = WISHNITE_LANG_META.map(([, c, hl]) =>
     `<link rel="alternate" hreflang="${escapeHtml(hl)}" href="${SITE}/${escapeHtml(c)}/blog"/>`
   ).join("\n");
-  const policyReg = await getPolicyRegistry();
-  const sameLang = policyReg.byLang.get(langName) || policyReg.byLang.get("English") || [];
-  const footerLinks = sameLang.map(p => `<a href="${escapeHtml(p.path)}">${escapeHtml(p.heading)}</a>`).join("\n        ");
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(hreflang)}" dir="${dir}">
@@ -552,7 +549,7 @@ ${altTags}
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f7fbf8; color: #163022; line-height: 1.6; }
   .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 56px; }
-  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 12px 16px 14px; margin-bottom: 18px; border-bottom: 1px solid #dce9e1; box-sizing: border-box; }
+  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 14px 16px; margin-bottom: 18px; background: #ffffff; border: 1px solid #e3eee7; border-radius: 16px; box-shadow: 0 4px 16px rgba(23,88,57,.055); box-sizing: border-box; }
   .wishnite-site-brand { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #123c28; }
   .wishnite-site-logo { width: 34px; height: 34px; object-fit: contain; display: block; }
   .wishnite-site-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; color: #123c28; line-height: 1.2; }
@@ -563,16 +560,14 @@ ${altTags}
   .clear-btn { display: none; background: #eef6f1; color: #175839; border: 1px solid #cfe0d5; border-radius: 999px; padding: 9px 16px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
   .search-count { font-size: 0.88rem; color: #5c7668; margin: 0 0 18px; }
   .no-results { display: none; padding: 20px; text-align: center; color: #5c7668; border: 1px dashed #cfe0d5; border-radius: 12px; margin-bottom: 16px; }
-  .blog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  @media (max-width: 639px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-  @media (max-width: 420px) { .blog-grid { grid-template-columns: 1fr; } }
+  .blog-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1023px) { .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  @media (max-width: 639px) { .blog-grid { grid-template-columns: 1fr; gap: 10px; } }
   .blog-card { display: flex; flex-direction: column; justify-content: space-between; padding: 14px; border: 1px solid #e3eee7; border-radius: 14px; background: #fbfefc; box-shadow: 0 2px 8px rgba(23,88,57,.04); min-width: 0; }
-  .blog-card h2 { margin: 0 0 8px; font-size: 1.05rem; color: #123c28; line-height: 1.35; }
-  .blog-card p { margin: 0 0 14px; font-size: 0.9rem; color: #3d5749; line-height: 1.5; flex: 1 1 auto; text-align: justify; }
-  .read-more-btn { display: inline-block; align-self: flex-start; background: #175839; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+  .blog-card h2 { margin: 0 0 6px; font-size: 0.96rem; color: #123c28; line-height: 1.35; }
+  .blog-card p { margin: 0 0 12px; font-size: 0.82rem; color: #3d5749; line-height: 1.48; flex: 1 1 auto; text-align: justify; }
+  .read-more-btn { display: inline-block; align-self: flex-start; background: #175839; color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
   .read-more-btn:hover { background: #12462d; }
-  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid #e3eee7; display: flex; flex-wrap: wrap; gap: 12px 18px; font-size: 0.9rem; }
-  footer a { color: #175839; text-decoration: none; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -612,10 +607,6 @@ ${altTags}
         clr.addEventListener('click',function(){ inp.value=''; run(); inp.focus(); });
       })();
       </script>
-      <footer>
-        <a href="/">Wishnite</a>
-        ${footerLinks}
-      </footer>
     </main>
   </div>
 </body>
@@ -685,9 +676,6 @@ async function renderBlogArticle(code, slug) {
       }).join("\n")
     : `<p>${escapeHtml(localSeo.intro.replaceAll("{occasion}", occName))}</p>`;
 
-  const policyReg = await getPolicyRegistry();
-  const sameLang = policyReg.byLang.get(langName) || policyReg.byLang.get("English") || [];
-  const footerLinks = sameLang.map(p => `<a href="${escapeHtml(p.path)}">${escapeHtml(p.heading)}</a>`).join("\n        ");
   const canonical = `${SITE}/${code}/blog/${encodeURIComponent(blogSlug)}`;
   const ldJson = JSON.stringify({
     "@context": "https://schema.org",
@@ -725,7 +713,7 @@ ${altTags}
 <style>
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f7fbf8; color: #163022; line-height: 1.7; }
   .wrap { max-width: 820px; margin: 0 auto; padding: 24px 16px 56px; }
-  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 12px 16px 14px; margin-bottom: 18px; border-bottom: 1px solid #dce9e1; box-sizing: border-box; }
+  .wishnite-site-header { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; padding: 14px 16px; margin-bottom: 18px; background: #ffffff; border: 1px solid #e3eee7; border-radius: 16px; box-shadow: 0 4px 16px rgba(23,88,57,.055); box-sizing: border-box; }
   .wishnite-site-brand { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; color: #123c28; }
   .wishnite-site-logo { width: 34px; height: 34px; object-fit: contain; display: block; }
   .wishnite-site-title { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.06em; color: #123c28; line-height: 1.2; }
@@ -734,9 +722,8 @@ ${altTags}
   h1 { margin: 0 0 14px; font-size: 1.7rem; color: #123c28; line-height: 1.25; }
   h2 { margin: 24px 0 8px; font-size: 1.2rem; color: #175839; }
   p, li { color: #2b4537; text-align: justify; }
-  .cta { display: inline-block; margin-top: 16px; background: #175839; color: #fff; text-decoration: none; padding: 11px 20px; border-radius: 999px; font-weight: 600; }
-  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid #e3eee7; display: flex; flex-wrap: wrap; gap: 12px 18px; font-size: 0.9rem; }
-  footer a { color: #175839; text-decoration: none; font-weight: 600; }
+  .cta-wrap { text-align: center; margin-top: 22px; }
+  .cta { display: inline-block; background: #175839; color: #fff; text-decoration: none; padding: 11px 22px; border-radius: 999px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -746,7 +733,7 @@ ${altTags}
       <div class="meta">${escapeHtml(category)} &middot; ${escapeHtml(readingTime)}</div>
       <h1>${escapeHtml(h1Title)}</h1>
       ${sectionsHtml}
-      <p><a class="cta" href="${escapeHtml(genPath)}">${escapeHtml(bl.cta.replace("{occ}", occName))}</a></p>
+      <div class="cta-wrap"><a class="cta" href="${escapeHtml(genPath)}">${escapeHtml(bl.cta.replace("{occ}", occName))}</a></div>
     </article>
   </div>
 </body>
