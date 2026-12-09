@@ -251,8 +251,19 @@ let registryPromise;
 
 function decodeGzipBase64(value) {
   const binary = atob(value);
-  const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+let occItemsPromise;
+const sitemapCache = new Map();
+async function getOccItems() {
+  if (!occItemsPromise) occItemsPromise = (async () => {
+    const bytes = await decodeGzipBase64(OCC_DATA_GZIP_B64);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  })();
+  return occItemsPromise;
 }
 
 async function htmlTemplate() {
@@ -277,8 +288,7 @@ function computeRowDescription(row) {
 
 async function registry() {
   if (!registryPromise) registryPromise = (async () => {
-    const bytes = await decodeGzipBase64(OCC_DATA_GZIP_B64);
-    const items = JSON.parse(new TextDecoder().decode(bytes));
+    const items = await getOccItems();
     const byPath = new Map();
     const byOccasion = new Map();
     const byLangCode = new Map(WISHNITE_LANG_META.map(m => [m[1], []]));
@@ -401,44 +411,31 @@ function buildSitemapIndex() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>\n`;
 }
 
-function buildLangSitemap(code, byLangCode, byPath, byOccasion) {
-  const paths = byLangCode.get(code) || [];
-  const urls = paths.map(path => {
-    const row = byPath.get(path);
-    const alts = byOccasion.get(row.occasion) || [];
-    const links = alts.map(a =>
-      `    <xhtml:link rel="alternate" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(SITE + a.path)}"/>`
-    ).join("\n");
-    const enAlt = alts.find(a => a.code === "en");
-    const xDef = enAlt ? `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(SITE + enAlt.path)}"/>` : "";
-    return `  <url>\n    <loc>${escapeHtml(SITE + path)}</loc>\n${links}${xDef}\n  </url>`;
-  }).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
+async function buildLangSitemap(code) {
+  if (sitemapCache.has(code)) return sitemapCache.get(code);
+  const li = WISHNITE_LANG_META.findIndex(m => m[1] === code);
+  if (li < 0) return null;
+  const [langName] = WISHNITE_LANG_META[li];
+  const local = SEO_CARD_TRANSLATIONS[langName] || SEO_CARD_TRANSLATIONS.English;
+  const items = await getOccItems();
+  const urls = new Array(items.length);
+  for (let i = 0; i < items.length; i++) {
+    const [occKey, locs] = items[i];
+    const displayName = occKey === "Custom"
+      ? (langName === "English" ? "Custom Occasion" : locs[li - 1])
+      : (langName === "English" ? occKey : locs[li - 1]);
+    const cardTitle = buildSeoCardTitle(displayName, langName, local.title);
+    const path = wishnitePublicPath(langName, cardTitle);
+    urls[i] = `  <url><loc>${escapeHtml(SITE + path)}</loc></url>`;
+  }
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+  sitemapCache.set(code, xml);
+  return xml;
 }
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    const { byPath: rows, byOccasion, byLangCode } = await registry();
-
-    if (url.pathname === "/__wishnite_validate") {
-      if (request.headers.get("X-Wishnite-Internal") !== "1") {
-        return new Response("Not found", { status: 404 });
-      }
-      const path = findKnownPath(url.searchParams.get("path"), rows);
-      if (!path) return new Response("Not found", { status: 404 });
-      const row = rows.get(path);
-      return Response.json({
-        path: row.path,
-        code: row.code,
-        hreflang: row.hreflang,
-        title: row.title,
-        description: computeRowDescription(row),
-        alternates: byOccasion.get(row.occasion) || []
-      }, {
-        headers: { "Cache-Control": "public, max-age=300" }
-      });
-    }
 
     if (url.pathname === "/sitemap.xml") {
       return new Response(buildSitemapIndex(), {
@@ -450,13 +447,16 @@ export default {
     }
 
     const langSmMatch = url.pathname.match(/^\/sitemap-([a-z]+)\.xml$/i);
-    if (langSmMatch && byLangCode.has(langSmMatch[1].toLowerCase())) {
-      return new Response(buildLangSitemap(langSmMatch[1].toLowerCase(), byLangCode, rows, byOccasion), {
-        headers: {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, max-age=3600"
-        }
-      });
+    if (langSmMatch) {
+      const xml = await buildLangSitemap(langSmMatch[1].toLowerCase());
+      if (xml) {
+        return new Response(xml, {
+          headers: {
+            "Content-Type": "application/xml; charset=utf-8",
+            "Cache-Control": "public, max-age=3600"
+          }
+        });
+      }
     }
 
     if (url.pathname === "/ads.txt") {
@@ -474,6 +474,27 @@ export default {
           "Content-Type": "text/plain; charset=utf-8",
           "Cache-Control": "public, max-age=3600"
         }
+      });
+    }
+
+    const { byPath: rows, byOccasion } = await registry();
+
+    if (url.pathname === "/__wishnite_validate") {
+      if (request.headers.get("X-Wishnite-Internal") !== "1") {
+        return new Response("Not found", { status: 404 });
+      }
+      const path = findKnownPath(url.searchParams.get("path"), rows);
+      if (!path) return new Response("Not found", { status: 404 });
+      const row = rows.get(path);
+      return Response.json({
+        path: row.path,
+        code: row.code,
+        hreflang: row.hreflang,
+        title: row.title,
+        description: computeRowDescription(row),
+        alternates: byOccasion.get(row.occasion) || []
+      }, {
+        headers: { "Cache-Control": "public, max-age=300" }
       });
     }
 
