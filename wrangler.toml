@@ -1,0 +1,10 @@
+name = "wishnite-seo"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+
+[[kv_namespaces]]
+binding = "PUSH_SUBS"
+id = "183770d6242d408cb089787dcd1dc4c0"
+
+[triggers]
+crons = ["30 3 * * *"]
