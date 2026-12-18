@@ -236,24 +236,22 @@
     "Tap the <strong>Share (↑)</strong> button in Safari's toolbar.",
     "Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>."
   ]);
-  if(isIOS&&!window.__wnDP)showIosNote();
   btn.addEventListener("click",async()=>{
+    if(window.__wnInst){location.href="/?source=pwa";return;}
     const dp=window.__wnDP;
     if(dp){
       dp.prompt();
       const r=await dp.userChoice.catch(()=>null);
-      if(r&&r.outcome==="accepted"){btn.lastChild.textContent=" Open Wishnite App";showInstalled();}
+      if(r&&r.outcome==="accepted")showInstalled();
       window.__wnDP=null;
       return;
     }
     if(isIOS){showIosNote();return;}
-    const el=document.getElementById("install-steps");
-    if(el){
-      el.scrollIntoView({behavior:"smooth",block:"center"});
-      el.style.outline="2px solid #01b876";
-      setTimeout(()=>{el.style.outline="";},1800);
-    }
-    showHint("Install Wishnite in Your Browser",["Open your browser <strong>⋮ menu</strong> (or address-bar install icon).","Tap <strong>Install app</strong> / <strong>Add to Home screen</strong>."]);
+    showHint("Install Wishnite App",[
+      "Open your browser <strong>&#8942; menu</strong> (or address-bar install icon).",
+      "Tap <strong>Install app</strong> / <strong>Add to Home screen</strong>.",
+      "Confirm <strong>Install</strong> to add Wishnite to your device."
+    ]);
   });
 })();
 </script>
