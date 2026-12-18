@@ -201,21 +201,15 @@
   const isIOS=(/iphone|ipad|ipod/i.test(navigator.userAgent)||("MacIntel"===navigator.platform&&navigator.maxTouchPoints>1))&&!isSA;
   function showInstalled(){
     window.__wnInst=1;
+    const st=document.getElementById("install-steps");if(st)st.style.display="none";
+    const pr=document.querySelector(".platforms");if(pr)pr.style.display="none";
+    const ih=document.getElementById("wnInstallHint");if(ih)ih.remove();
     btn.disabled=true;
-    btn.lastChild.textContent=" App Installed";
+    btn.textContent="App Installed";
     btn.style.background="#1f7a55";
     btn.style.borderColor="#1f7a55";
     btn.style.color="#ffffff";
     btn.style.cursor="default";
-    const st=document.getElementById("install-steps");if(st)st.style.display="none";
-    const pr=document.querySelector(".platforms");if(pr)pr.style.display="none";
-    const ih=document.getElementById("wnInstallHint");if(ih)ih.remove();
-    if(document.getElementById("wnInstalledCard"))return;
-    const c=document.createElement("div");
-    c.id="wnInstalledCard";
-    c.style.cssText="max-width:440px;margin:14px auto 0;padding:14px 18px;background:#edf6f1;border:1px solid #9bc7b0;border-radius:16px;text-align:center;color:#175839;font-size:.94rem;line-height:1.5;box-shadow:0 4px 14px rgba(23,88,57,.08)";
-    c.innerHTML='<strong style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:1rem;margin-bottom:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f7a55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>App Installed</strong>Wishnite is already installed on your device. Launch it anytime from your home screen or taskbar.';
-    btn.parentNode.parentNode.insertBefore(c,btn.parentNode.nextSibling);
   }
   function showHint(title,steps){
     if(window.__wnInst)return;
@@ -229,7 +223,15 @@
     h.innerHTML='<strong style="display:block;color:#175839;font-size:.98rem;margin-bottom:6px">'+title+'</strong><ol style="margin:0;padding-left:20px">'+steps.map(s=>'<li style="margin:3px 0">'+s+'</li>').join("")+'</ol><button type="button" aria-label="Close" style="position:absolute;top:8px;right:10px;border:none;background:transparent;font-size:1.25rem;color:#435e50;cursor:pointer;line-height:1">&times;</button>';
     h.querySelector("button").onclick=()=>{h.remove();};
   }
-  if(isSA){showInstalled();return;}
+  if(isSA){
+    const st=document.getElementById("install-steps");if(st)st.style.display="none";
+    const pr=document.querySelector(".platforms");if(pr)pr.style.display="none";
+    if(btn.parentNode)btn.parentNode.style.display="none";
+    return;
+  }
+  const ci=()=>{if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(r=>{if(r&&r.length){clearInterval(__wnTI);showInstalled();}}).catch(()=>{});}};
+  ci();
+  const __wnTI=setInterval(()=>{if(window.__wnInst)clearInterval(__wnTI);else ci();},1000);
   window.addEventListener("appinstalled",()=>{window.__wnDP=null;showInstalled();});
   btn.addEventListener("click",async()=>{
     if(window.__wnInst)return;
@@ -257,5 +259,5 @@
   });
 })();
 </script>
-</body>
+<footer style="text-align:center;padding:24px 12px 18px;font-size:.82rem;font-weight:700;letter-spacing:.08em;color:#435e50;text-transform:uppercase">&copy; WISHNITE.COM</footer></body>
 </html>
