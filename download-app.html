@@ -231,12 +231,14 @@
     return;
   }
   let __wnTI;
-  const ci=()=>{if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(r=>{if(r&&r.length){clearInterval(__wnTI);showInstalled();}}).catch(()=>{});}};
+  const ci=async()=>{try{if(navigator.getInstalledRelatedApps){const r=await navigator.getInstalledRelatedApps();if(r&&r.length){clearInterval(__wnTI);showInstalled();return true;}}}catch(_){}return false;};
   ci();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!window.__wnInst)ci();});
+  window.addEventListener("focus",()=>{if(!window.__wnInst)ci();});
   __wnTI=setInterval(()=>{if(window.__wnInst)clearInterval(__wnTI);else ci();},1000);
   window.addEventListener("appinstalled",()=>{window.__wnDP=null;showInstalled();});
   btn.addEventListener("click",async()=>{
-    if(window.__wnInst)return;
+    if(window.__wnInst||await ci())return;
     const dp=window.__wnDP;
     if(dp){
       dp.prompt();
