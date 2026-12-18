@@ -15,6 +15,14 @@
   "related_applications": [
     {
       "platform": "webapp",
+      "url": "https://www.wishnite.com/manifest.webmanifest?v=8"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://www.wishnite.com/manifest.webmanifest"
+    },
+    {
+      "platform": "webapp",
       "url": "https://www.wishnite.com/manifest.json"
     }
   ],

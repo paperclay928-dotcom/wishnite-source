@@ -197,13 +197,13 @@
 (()=>{
   const btn=document.getElementById("wnInstallBtn");
   if(!btn)return;
-  const isSA=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  const isSA=window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||window.matchMedia("(display-mode: fullscreen)").matches||navigator.standalone;
   try{localStorage.removeItem("wn_installed");}catch(_){}
   const isIOS=(/iphone|ipad|ipod/i.test(navigator.userAgent)||("MacIntel"===navigator.platform&&navigator.maxTouchPoints>1))&&!isSA;
   function showInstalled(){
     window.__wnInst=1;
-    const st=document.getElementById("install-steps");if(st)st.style.display="none";
-    const pr=document.querySelector(".platforms");if(pr)pr.style.display="none";
+    const st=document.getElementById("install-steps");if(st)st.style.setProperty("display","none","important");
+    const pr=document.querySelector(".platforms");if(pr)pr.style.setProperty("display","none","important");
     const ih=document.getElementById("wnInstallHint");if(ih)ih.remove();
     btn.disabled=true;
     btn.textContent="App Installed";
@@ -225,9 +225,9 @@
     h.querySelector("button").onclick=()=>{h.remove();};
   }
   if(isSA){
-    const st=document.getElementById("install-steps");if(st)st.style.display="none";
-    const pr=document.querySelector(".platforms");if(pr)pr.style.display="none";
-    if(btn.parentNode)btn.parentNode.style.display="none";
+    const st=document.getElementById("install-steps");if(st)st.style.setProperty("display","none","important");
+    const pr=document.querySelector(".platforms");if(pr)pr.style.setProperty("display","none","important");
+    if(btn.parentNode)btn.parentNode.style.setProperty("display","none","important");
     return;
   }
   let __wnTI;
