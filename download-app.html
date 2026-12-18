@@ -113,7 +113,7 @@
   footer a{color:var(--brand-d);text-decoration:none;font-weight:600}
   @media(max-width:680px){.step-item{flex-direction:column;align-items:flex-start;gap:6px}.step-head{min-width:0}.body{padding:22px 16px 26px}.platforms{gap:22px}}
 </style>
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});window.__wnDP=null;window.__wnWI=0;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__wnDP=e;if(window.__wnWI){window.__wnWI=0;e.prompt();window.__wnDP=null;}});addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#wnInstallBtn")&&!window.__wnInst){if(window.__wnDP){e.stopImmediatePropagation();window.__wnDP.prompt();window.__wnDP=null;}else{window.__wnWI=1;}}},true);</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});window.__wnDP=null;window.__wnWI=0;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__wnDP=e;window.__wnInst=0;if(window.__wnWI){window.__wnWI=0;e.prompt();window.__wnDP=null;}});addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#wnInstallBtn")&&!window.__wnInst){if(window.__wnDP){e.stopImmediatePropagation();window.__wnDP.prompt();window.__wnDP=null;}else{window.__wnWI=1;}}},true);</script>
 </head>
 <body>
 <div class="wrap">
@@ -197,10 +197,10 @@
   const btn=document.getElementById("wnInstallBtn");
   if(!btn)return;
   const isSA=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-  const isInst=()=>{try{return!!isSA||localStorage.getItem("wn_installed")==="1";}catch(_){return!!isSA;}};
+  try{localStorage.removeItem("wn_installed");}catch(_){}
+  const isInst=()=>!!(isSA||window.__wnAppInstalled);
   const isIOS=(/iphone|ipad|ipod/i.test(navigator.userAgent)||("MacIntel"===navigator.platform&&navigator.maxTouchPoints>1))&&!isInst();
   function showInstalled(){
-    try{localStorage.setItem("wn_installed","1");}catch(_){}
     if(window.__wnInst)return;
     window.__wnInst=1;
     btn.lastChild.textContent=" Open App";
@@ -221,7 +221,7 @@
   const chkInst=()=>{if(isInst()){showInstalled();return;}if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(r=>{if(r&&r.length)showInstalled();}).catch(()=>{});}};
   chkInst();
   const __wnT=setInterval(()=>{if(window.__wnInst)clearInterval(__wnT);else chkInst();},1000);
-  window.addEventListener("appinstalled",()=>{window.__wnDP=null;showInstalled();});
+  window.addEventListener("appinstalled",()=>{window.__wnAppInstalled=1;window.__wnDP=null;showInstalled();});
   function showHint(title,steps){
     let h=document.getElementById("wnInstallHint");
     if(!h){
