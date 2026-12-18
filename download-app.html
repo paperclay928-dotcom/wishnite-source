@@ -113,7 +113,7 @@
   footer a{color:var(--brand-d);text-decoration:none;font-weight:600}
   @media(max-width:680px){.step-item{flex-direction:column;align-items:flex-start;gap:6px}.step-head{min-width:0}.body{padding:22px 16px 26px}.platforms{gap:22px}}
 </style>
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});window.__wnDP=null;window.__wnWI=0;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__wnDP=e;window.__wnInst=0;if(window.__wnWI){window.__wnWI=0;e.prompt();window.__wnDP=null;}});addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#wnInstallBtn")&&!window.__wnInst){if(window.__wnDP){e.stopImmediatePropagation();window.__wnDP.prompt();window.__wnDP=null;}else{window.__wnWI=1;}}},true);</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});window.__wnDP=null;window.__wnWI=0;addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__wnDP=e;if(window.__wnWI){window.__wnWI=0;e.prompt();window.__wnDP=null;}});addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#wnInstallBtn")&&window.__wnDP){e.stopImmediatePropagation();window.__wnDP.prompt();window.__wnDP=null;}else if(e.target&&e.target.closest&&e.target.closest("#wnInstallBtn")){window.__wnWI=1;}},true);</script>
 </head>
 <body>
 <div class="wrap">
@@ -198,16 +198,15 @@
   if(!btn)return;
   const isSA=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
   try{localStorage.removeItem("wn_installed");}catch(_){}
-  const isInst=()=>!!(isSA||window.__wnAppInstalled);
-  const isIOS=(/iphone|ipad|ipod/i.test(navigator.userAgent)||("MacIntel"===navigator.platform&&navigator.maxTouchPoints>1))&&!isInst();
+  const isIOS=(/iphone|ipad|ipod/i.test(navigator.userAgent)||("MacIntel"===navigator.platform&&navigator.maxTouchPoints>1))&&!isSA;
   function showInstalled(){
-    if(window.__wnInst)return;
     window.__wnInst=1;
-    btn.lastChild.textContent=" Open App";
+    btn.disabled=true;
+    btn.lastChild.textContent=" App Installed";
     btn.style.background="#1f7a55";
     btn.style.borderColor="#1f7a55";
     btn.style.color="#ffffff";
-    btn.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();location.href="/?source=pwa";};
+    btn.style.cursor="default";
     const st=document.getElementById("install-steps");if(st)st.style.display="none";
     const pr=document.querySelector(".platforms");if(pr)pr.style.display="none";
     const ih=document.getElementById("wnInstallHint");if(ih)ih.remove();
@@ -215,14 +214,11 @@
     const c=document.createElement("div");
     c.id="wnInstalledCard";
     c.style.cssText="max-width:440px;margin:14px auto 0;padding:14px 18px;background:#edf6f1;border:1px solid #9bc7b0;border-radius:16px;text-align:center;color:#175839;font-size:.94rem;line-height:1.5;box-shadow:0 4px 14px rgba(23,88,57,.08)";
-    c.innerHTML='<strong style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:1rem;margin-bottom:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#01b876" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>App Installed</strong>Wishnite is ready on your device. Launch it anytime from your home screen or taskbar.';
+    c.innerHTML='<strong style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:1rem;margin-bottom:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f7a55" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>App Installed</strong>Wishnite is already installed on your device. Launch it anytime from your home screen or taskbar.';
     btn.parentNode.parentNode.insertBefore(c,btn.parentNode.nextSibling);
   }
-  const chkInst=()=>{if(isInst()){showInstalled();return;}if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(r=>{if(r&&r.length)showInstalled();}).catch(()=>{});}};
-  chkInst();
-  const __wnT=setInterval(()=>{if(window.__wnInst)clearInterval(__wnT);else chkInst();},1000);
-  window.addEventListener("appinstalled",()=>{window.__wnAppInstalled=1;window.__wnDP=null;showInstalled();});
   function showHint(title,steps){
+    if(window.__wnInst)return;
     let h=document.getElementById("wnInstallHint");
     if(!h){
       h=document.createElement("div");
@@ -233,13 +229,10 @@
     h.innerHTML='<strong style="display:block;color:#175839;font-size:.98rem;margin-bottom:6px">'+title+'</strong><ol style="margin:0;padding-left:20px">'+steps.map(s=>'<li style="margin:3px 0">'+s+'</li>').join("")+'</ol><button type="button" aria-label="Close" style="position:absolute;top:8px;right:10px;border:none;background:transparent;font-size:1.25rem;color:#435e50;cursor:pointer;line-height:1">&times;</button>';
     h.querySelector("button").onclick=()=>{h.remove();};
   }
-  const showIosNote=()=>showHint("Install Wishnite on iPhone / iPad",[
-    "Open this page in <strong>Safari</strong> (direct one-tap install isn't available on iOS).",
-    "Tap the <strong>Share (↑)</strong> button in Safari's toolbar.",
-    "Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>."
-  ]);
+  if(isSA){showInstalled();return;}
+  window.addEventListener("appinstalled",()=>{window.__wnDP=null;showInstalled();});
   btn.addEventListener("click",async()=>{
-    if(window.__wnInst){location.href="/?source=pwa";return;}
+    if(window.__wnInst)return;
     const dp=window.__wnDP;
     if(dp){
       dp.prompt();
@@ -248,7 +241,14 @@
       window.__wnDP=null;
       return;
     }
-    if(isIOS){showIosNote();return;}
+    if(isIOS){
+      showHint("Install Wishnite on iPhone / iPad",[
+        "Open this page in <strong>Safari</strong>.",
+        "Tap the <strong>Share (↑)</strong> button in Safari's toolbar.",
+        "Scroll down, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>."
+      ]);
+      return;
+    }
     showHint("Install Wishnite App",[
       "Open your browser <strong>&#8942; menu</strong> (or address-bar install icon).",
       "Tap <strong>Install app</strong> / <strong>Add to Home screen</strong>.",
